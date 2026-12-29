@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import "./globals.css";
+import ChatSistema from "@/components/ChatSistema";
 
 export const metadata: Metadata = {
   title:       "CyberGuard AI — Security Scanner",
@@ -11,6 +12,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html lang="pt-BR" className="dark">
       <body className="scan-overlay">
         {children}
+        <ChatSistema />
       </body>
     </html>
   );
