@@ -39,9 +39,8 @@ export default function DashboardPage() {
       <nav className="border-b border-bg-border bg-bg-surface/80 backdrop-blur sticky top-0 z-50">
         <div className="max-w-7xl mx-auto px-4 py-4 flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <div className="w-8 h-8 rounded-lg bg-cyber-green/10 border border-cyber-green/30 flex items-center justify-center">
-              <Shield className="w-4 h-4 text-cyber-green" />
-            </div>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/logo.svg" alt="" width={36} height={36} className="rounded-lg border border-cyber-green/30" />
             <div>
               <span className="font-bold text-white">CyberGuard</span>
               <span className="text-cyber-green font-bold"> AI</span>
