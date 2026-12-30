@@ -1,0 +1,3 @@
+/** Confere se as páginas citadas como fonte ainda abrem. Uso: npx tsx scripts/fontes.ts */
+import { REGRAS } from "../lib/regras"; const l = [...new Set(REGRAS.map((r) => r.fonte.split("#")[0]))]; let ruim = 0;
+void (async () => { await Promise.all(Array.from({ length: 8 }, async () => { for (let u; (u = l.pop()); ) { const r = await fetch(u, { signal: AbortSignal.timeout(12000), headers: { "user-agent": "Mozilla/5.0" } }).catch(() => null); if (!r || (r.status >= 400 && ![403, 429].includes(r.status))) { ruim++; console.log(r?.status ?? "sem resposta", u); } } })); console.log(ruim ? `${ruim} com problema` : "todas abrem"); process.exit(ruim ? 1 : 0); })();

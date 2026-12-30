@@ -1,0 +1,3 @@
+import "./(site)/site.css"; import { Bt, Marca } from "@/components/ui";
+export const metadata = { title: "Página não encontrada", robots: { index: false } };
+export default function N() { return <div className="site" style={{ minHeight: "100vh", display: "grid" }}><section className="sec c" style={{ display: "grid", alignItems: "center" }}><main className="cont" style={{ display: "grid", gap: 26, justifyItems: "start" }}><Marca /><h1 className="tt">Esta porta <em>não existe</em></h1><p style={{ maxWidth: "48ch" }}>Erro 404. O endereço pode ter mudado na versão nova do site, ou o link que trouxe você está quebrado.</p><div className="bts"><Bt href="/">Ir para o início</Bt><Bt href="/ferramentas/testar-codigo" c="l">Testar código</Bt></div></main></section></div>; }

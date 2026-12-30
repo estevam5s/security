@@ -1,0 +1,3 @@
+import type { Metadata } from "next"; import { Catalogo } from "@/components/regras"; import { Ph } from "@/components/ui"; import { REGRAS } from "@/lib/regras";
+export const metadata: Metadata = { title: "Todas as regras", description: `As ${REGRAS.length} regras do CyberGuard, com gravidade, motivo, conserto, categoria OWASP, CWE e fonte.`, alternates: { canonical: "/regras" } };
+export default function P() { return <><Ph t="Todas as *regras*" p="Nada escondido: o que é procurado, por que importa, quanto desconta e de onde veio a recomendação." f="codigo-escuro" trilha={[["/o-que-verificamos", "O que verificamos"]]} /><section className="sec"><div className="cont"><Catalogo /></div></section></>; }

@@ -1,114 +1,60 @@
-# CyberGuard AI
+<p align="center"><img src="docs/marca/icone.svg" width="96" alt="Logo do CyberGuard"></p>
 
-> Advanced AI-powered security scanner with [Shannon](https://github.com/KeygraphHQ/shannon) integration.  
-> Analyzes Next.js / Node.js projects for vulnerabilities and generates professional security reports.
+# CyberGuard
 
-## Stack
+Lê um site, um repositório ou os arquivos de um projeto, aponta falhas de segurança e mostra como consertar, com a fonte de cada regra. Projeto do Laboratório de Transformação Digital (LTD) da Estácio, em Florianópolis.
 
-- **Frontend:** Next.js 15 App Router · TypeScript · Tailwind CSS (dark cyber design system)
-- **Backend:** Next.js API Routes · Server-Sent Events (real-time streaming)
-- **AI:** Claude Sonnet via Anthropic SDK
-- **Security:** Shannon CLI (KeygraphHQ) + Static analysis + HTTP probing
-- **Storage:** JSON file store (zero external dependencies)
+No ar em https://cyberguard.ltdestacio.com.br
 
-## Scanner Modules
+## O que faz
 
-| Module | What it does |
-|---|---|
-| **Static Analysis** | Scans source files for 15+ patterns: SQLi, XSS, hardcoded secrets, SSRF, path traversal, command injection, weak crypto... |
-| **HTTP Probe** | Tests live endpoints: auth bypass, CORS, security headers, rate limiting, error disclosure |
-| **Claude AI** | Semantic analysis of auth config, API routes, and attack chains using Claude Sonnet |
-| **Shannon** | Deep security scan via [KeygraphHQ/shannon](https://github.com/KeygraphHQ/shannon) (requires installation) |
+- **Site**: certificado, versões do TLS, cabeçalhos, política de conteúdo, cookies, SPF, DMARC e CAA. Com o domínio confirmado, procura também arquivos internos expostos.
+- **Código**: 38 padrões de falha em JavaScript, TypeScript, Python, PHP, SQL, YAML, HTML e Dockerfile. O código é lido na memória e descartado; segredos saem cobertos.
+- **Dependências**: confere versões no [OSV.dev](https://osv.dev), para npm, PyPI e Packagist.
+- **Painel**: quadro de riscos com prazo, que fecha sozinho o que sumiu e reabre o que voltou; projetos com meta e repetição automática; comparação; relatórios em CSV, Markdown, JSON, SARIF e impressão; link público que pode ser desligado; parecer opcional com IA.
+- **Equipe**: pessoas por convite, mensagens, guias, domínios bloqueados, ajustes e registro.
+- **Sem conta**: oito ferramentas que rodam no navegador, em `/ferramentas`, mais regras, guias e glossário.
 
-## Quick Start
+Não substitui um teste de invasão feito por gente. O que fica de fora está em `/limites`.
+
+## Rodar
 
 ```bash
-# 1. Install dependencies
-cd security
 npm install
-
-# 2. Configure environment
-cp .env.example .env.local
-# Edit .env.local — add your ANTHROPIC_API_KEY
-
-# 3. (Optional) Install Shannon for deep scanning
-npm install -g @keygraphy/shannon
-
-# 4. Run the dev server
+cp .env.example .env.local        # preencher
+psql -f banco/cyberguard.sql      # cria as tabelas cg_* e o papel cyber_guard_app
 npm run dev
-# → http://localhost:3001
 ```
 
-## Environment Variables
+| Conferência | Comando |
+|---|---|
+| Tipos | `npx tsc --noEmit` |
+| Motor | `npm run testes` |
+| Fontes das regras | `npx tsx scripts/fontes.ts` |
+| Sistema inteiro, só com banco de teste | `PGPORTA=54498 node testes/fluxo.mjs http://localhost:3000` |
+| Relatório de exemplo do site | `npx tsx scripts/exemplo.ts [endereço]` |
 
-```bash
-ANTHROPIC_API_KEY=sk-ant-...        # Required for AI analysis and Shannon
-SHANNON_BIN=shannon                 # Path to Shannon binary (default: shannon)
-DATA_DIR=./.data                    # Where scan data is stored
-```
+## Onde fica cada coisa
 
-## Usage
+| Pasta | Conteúdo |
+|---|---|
+| `lib/motor` | leitura de site, código, pacotes e repositório, com a trava contra rede interna |
+| `lib/regras.ts` | regras, gravidade, prazo e fonte |
+| `lib/c` | textos do site e exemplos |
+| `lib/legal.ts` | documentos legais: mudou o que o sistema guarda, mudar aqui também |
+| `components/bento` | desenho do painel e o menu que abre com o mouse |
+| `banco/cyberguard.sql` | tabelas e permissões |
 
-1. Open `http://localhost:3001`
-2. Click **New Scan**
-3. Choose target: local project path or remote URL
-4. Select analysis modules (Static / HTTP / AI / Shannon)
-5. Launch — watch real-time progress in the terminal log
-6. View findings by severity, filter by source, export Markdown report
+`scripts/exemplo` tem falhas de propósito: é o projeto fictício do relatório público. Não copie nada dali.
 
-## Architecture
+## Publicar
 
-```
-security/
-├── app/
-│   ├── page.tsx              ← Dashboard
-│   ├── scans/
-│   │   ├── page.tsx          ← Scan list
-│   │   ├── new/page.tsx      ← New scan form
-│   │   └── [id]/page.tsx     ← Live scan + report viewer
-│   └── api/
-│       ├── scans/            ← CRUD API
-│       └── stream/[id]/      ← SSE real-time events
-├── lib/
-│   ├── scanner/
-│   │   ├── index.ts          ← Orchestrator
-│   │   ├── patterns.ts       ← Vulnerability patterns
-│   │   ├── static-analyzer.ts
-│   │   ├── http-probe.ts
-│   │   ├── ai-analyzer.ts    ← Claude integration
-│   │   └── shannon.ts        ← Shannon CLI integration
-│   ├── db.ts                 ← JSON file store
-│   ├── report-generator.ts   ← Markdown report
-│   └── types.ts
-└── components/
-    ├── terminal-log.tsx      ← Real-time log viewer
-    ├── finding-card.tsx      ← Expandable vulnerability card
-    ├── scan-progress.tsx     ← Phase progress bar
-    └── ui/severity-badge.tsx
-```
+Vercel, projeto `security` do time `ssistemas`, a partir de uma cópia limpa (`git archive`). O envio ao GitHub não publica.
 
-## Shannon Integration
+## Marca
 
-Shannon ([KeygraphHQ/shannon](https://github.com/KeygraphHQ/shannon)) is a Claude Code-based security scanner. CyberGuard AI integrates with it automatically if installed.
+Um C que é a caixa de um trinco, com a barra correndo para fechar. Marinho `#0B192C`, amarelo `#FFD25D`, letras Space Grotesk e Marcellus. Alternativas não usadas em `docs/marca`.
 
-```bash
-# Install Shannon
-npm install -g @keygraphy/shannon
+## Autores
 
-# Shannon uses the same ANTHROPIC_API_KEY
-# It will be detected automatically by CyberGuard AI
-```
-
-If Shannon is not installed, CyberGuard falls back to its built-in static + AI analysis.
-
-## Report Output
-
-Each scan generates a Markdown report with:
-- Risk score (0–100) and security grade (A–F)  
-- All findings grouped by severity (Critical → Info)
-- CVSS 3.1 scores, OWASP category, CWE reference
-- Vulnerable code snippets and remediation guidance
-- Attack chain analysis (AI-generated)
-- Actionable recommendations checklist
-
-Export via **Download Report** button or `GET /api/scans/:id`.
+Ver [AUTORES.md](AUTORES.md).

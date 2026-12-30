@@ -1,0 +1,4 @@
+/** Monta os exemplos públicos com o mesmo motor do painel. Uso: npx tsx scripts/exemplo.ts [site] */
+import { readdirSync, readFileSync, statSync, writeFileSync } from "node:fs"; import { join, relative } from "node:path"; import { analisaCodigo, analisaSite } from "../lib/motor";
+const base = join(process.cwd(), "scripts/exemplo"), anda = (d: string): string[] => readdirSync(d).flatMap((n) => (statSync(join(d, n)).isDirectory() ? anda(join(d, n)) : [join(d, n)])).filter((f) => !/\/\./.test(f));
+void (async () => { const site = process.argv[2]; const r = site ? await analisaSite(site, { paginas: 5, prazo: 60 }, () => {}) : await analisaCodigo(anda(base).map((f) => ({ nome: relative(base, f), texto: readFileSync(f, "utf8") })), {}, () => {}); writeFileSync(`lib/c/exemplo-${site ? "site" : "codigo"}.json`, JSON.stringify({ em: new Date().toISOString(), resumo: r })); console.log(r.nota.geral, r.porSev, r.achados.map((a) => a.r + " " + a.onde).join("\n")); })();

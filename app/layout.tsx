@@ -1,19 +1,4 @@
-import type { Metadata } from "next";
-import "./globals.css";
-import ChatSistema from "@/components/ChatSistema";
-
-export const metadata: Metadata = {
-  title:       "CyberGuard AI — Security Scanner",
-  description: "Advanced AI-powered security scanner with Shannon integration",
-};
-
-export default function RootLayout({ children }: { children: React.ReactNode }) {
-  return (
-    <html lang="pt-BR" className="dark">
-      <body className="scan-overlay">
-        {children}
-        <ChatSistema />
-      </body>
-    </html>
-  );
-}
+import type { Metadata, Viewport } from "next"; import type { ReactNode } from "react"; import "./base.css"; import { casa } from "@/lib/c/casa";
+export const metadata: Metadata = { metadataBase: new URL(casa.url), title: { default: "CyberGuard: falhas de site, código e pacotes em português", template: "%s | CyberGuard" }, description: "Verifique o seu site, o seu código e as suas dependências, entenda cada falha em português claro e veja o conserto. Gratuito, do LTD da Estácio Florianópolis.", openGraph: { type: "website", locale: "pt_BR", siteName: casa.nome }, twitter: { card: "summary_large_image" } };
+export const viewport: Viewport = { themeColor: "#0b192c", width: "device-width", initialScale: 1 };
+export default function R({ children }: { children: ReactNode }) { return <html lang="pt-BR" suppressHydrationWarning><body>{children}</body></html>; }

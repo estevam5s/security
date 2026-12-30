@@ -1,0 +1,21 @@
+import type { Resumo } from "./motor/tipos"; import type { Sev } from "./regras";
+export type { Resumo, DadosSite, DadosCodigo } from "./motor/tipos";
+export type Eu = { id: string; nome: string; email: string; papel: "cliente" | "admin"; empresa: string | null; totp: boolean; pendente: boolean; avisos: number };
+export type Estado = "andando" | "pronta" | "falhou" | "cancelada"; export type Tipo = "site" | "repo" | "codigo";
+export type Projeto = { id: string; usuario_id: string; tipo: Tipo; alvo: string; nome: string; frequencia: "manual" | "semanal" | "mensal"; meta: number; posse: string; posse_em: string | null; posse_por: string | null; proxima_em: string | null; criado_em: string };
+export type Analise = { id: string; usuario_id: string; projeto_id: string; tipo: Tipo; alvo: string; automatica: boolean; estado: Estado; etapa: string; pct: number; nota: number | null; resumo: Resumo | null; achados: number; erro: string | null; parecer: Parecer | null; segundos: number | null; publica: string | null; criado_em: string; fim_em: string | null };
+/** Linha curta, sem o resumo inteiro. */
+export type Linha = Omit<Analise, "resumo" | "parecer" | "publica"> & { sev: Record<Sev, number> | null };
+export type SitRisco = "aberta" | "fazendo" | "resolvida" | "aceita" | "falso";
+export type Risco = { id: string; projeto_id: string; regra: string; situacao: SitRisco; vezes: number; exemplos: string[]; nota: string | null; prazo: string | null; criado_em: string; resolvida_em: string | null; visto_em: string };
+export type Parecer = { resumo: string; passos: { titulo: string; porque: string; como: string; regras: string[] }[]; modelo: string; em: string };
+export type Aviso = { id: number; texto: string; link: string | null; lido: boolean; criado_em: string };
+export type Pedido = { id: string; protocolo: string; usuario_id: string | null; assunto: string; nome: string; email: string; mensagem: string; situacao: string; criado_em: string; atualizado_em: string };
+export type Resposta = { id: number; texto: string; equipe: boolean; interna: boolean; criado_em: string };
+export const SIT_PEDIDO: Record<string, string> = { novo: "Novo", em_analise: "Em análise", aguardando: "Aguardando você", concluido: "Concluído" };
+export const SIT_RISCO: Record<SitRisco, string> = { aberta: "A corrigir", fazendo: "Corrigindo", resolvida: "Resolvido", aceita: "Risco aceito", falso: "Alarme falso" };
+export const TIPO: Record<Tipo, string> = { site: "Site", repo: "Repositório", codigo: "Código enviado" };
+export const FREQ: Record<Projeto["frequencia"], string> = { manual: "Só quando eu pedir", semanal: "Toda semana", mensal: "Todo mês" };
+export const ASSUNTOS = ["Pedir uma conta", "Dúvida sobre um achado", "Avisar de uma falha no CyberGuard", "Pedir para não ler um domínio", "Privacidade e dados", "Outro assunto"] as const;
+export const CAMPOS_LINHA = "id,usuario_id,projeto_id,tipo,alvo,automatica,estado,etapa,pct,nota,achados,erro,segundos,criado_em,fim_em,sev:resumo->porSev";
+export type Num = { usuarios: number; projetos: number; posse: number; analises: number; falhas: number; andando: number; achados: number; media: number | null; segundos: number | null; pedidos: number; abertos: number; vencidos: number; bytes: number; tipos: Partial<Record<Tipo, number>>; regras: { r: string; n: number }[]; dias: { d: string; a: number; v: number }[] };

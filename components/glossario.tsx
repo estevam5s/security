@@ -1,0 +1,4 @@
+"use client";
+import { useState } from "react";
+const sem = (t: string) => t.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+export function Glossario({ l }: { l: [string, string][] }) { const [q, s] = useState(""), v = l.filter(([a, b]) => sem(a + " " + b).includes(sem(q))).sort((a, b) => a[0].localeCompare(b[0], "pt-BR")); return <><label className="campo" style={{ maxWidth: 520, marginBottom: 40 }}><span>Procurar um termo</span><input value={q} onChange={(e) => s(e.target.value)} placeholder="CSP, injeção, token..." /></label><dl className="g2" style={{ alignItems: "start", gap: 22 }}>{v.map(([a, b]) => <div key={a} className="cart" id={sem(a).replace(/[^a-z0-9]+/g, "-")}><dt style={{ color: "#fff", fontWeight: 600, fontSize: 21 }}>{a}</dt><dd style={{ marginTop: 8 }}>{b}</dd></div>)}</dl>{!v.length && <p role="status">Nenhum termo com essa palavra.</p>}</>; }

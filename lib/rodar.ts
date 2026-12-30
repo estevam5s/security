@@ -1,0 +1,23 @@
+import "server-only"; import { ler, muda, por } from "./db"; import { analisaCodigo, analisaSite, baixaRepo, provaPosse, Recusa, type Arquivo } from "./motor"; import { REGRA, SEV } from "./regras"; import type { Analise, Projeto, Resumo, Risco } from "./tipos";
+export const avisa = (u: string | null, texto: string, link: string) => (u ? por("avisos", { usuario_id: u, texto: texto.slice(0, 300), link }).catch(() => null) : null);
+const dia = (n: number) => new Date(Date.now() + n * 864e5).toLocaleDateString("en-CA", { timeZone: "America/Sao_Paulo" });
+/** Cada regra achada vira um risco. Fecha sozinho quando a leitura seguinte não o encontra, e reabre se voltar. */
+async function riscos(p: Projeto, r: Resumo, tem: Risco[]) {
+  const agora = new Date().toISOString(), g = new Map<string, string[]>(); for (const a of r.achados) if (SEV[REGRA[a.r].sev].pena) g.set(a.r, [...(g.get(a.r) ?? []), a.onde + (a.linha ? `:${a.linha}` : "")]);
+  for (const [regra, l] of g) { const a = tem.find((x) => x.regra === regra), d = { vezes: l.length, exemplos: [...new Set(l)].slice(0, 12), visto_em: agora }; if (!a) await por("riscos", { usuario_id: p.usuario_id, projeto_id: p.id, regra, prazo: dia(SEV[REGRA[regra].sev].dias), ...d }); else await muda("riscos", { id: a.id }, { ...d, ...(a.situacao === "resolvida" ? { situacao: "aberta", resolvida_em: null, prazo: dia(SEV[REGRA[regra].sev].dias) } : {}) }); }
+  // leitura cortada ou sem posse não prova que o problema sumiu
+  if (!r.cortou) for (const a of tem) if (!g.has(a.regra) && ["aberta", "fazendo"].includes(a.situacao) && !(REGRA[a.regra]?.posse && !r.site?.ativa)) await muda("riscos", { id: a.id }, { situacao: "resolvida", resolvida_em: agora, vezes: 0 });
+}
+export async function roda(id: string, envio?: { arquivos: Arquivo[]; paginas?: number; cortou?: string }, segundos = 200) {
+  const [a] = await ler<Analise>("analises", { id }); if (!a || a.estado !== "andando") return; const [p] = await ler<Projeto>("projetos", { id: a.projeto_id }); if (!p) return; let ultimo = 0;
+  const diz = async (etapa: string, pct: number) => { if (Date.now() - ultimo < 700) return; ultimo = Date.now(); await muda("analises", { id, estado: "andando" }, { etapa, pct }).catch(() => null); };
+  try {
+    const tem = await ler<Risco>("riscos", { projeto_id: p.id }), fora = tem.filter((x) => x.situacao === "falso").map((x) => x.regra); let r: Resumo;
+    if (p.tipo === "site") { const posse = p.posse_em ? !!(await provaPosse(p.alvo, p.posse)) : false; if (p.posse_em && !posse) { await muda("projetos", { id: p.id }, { posse_em: null, posse_por: null }); await avisa(p.usuario_id, `${p.nome}: a prova de posse não foi encontrada, então os testes ativos ficaram de fora.`, `/painel/projetos/${p.id}`); } r = await analisaSite(p.alvo, { posse, paginas: envio?.paginas ?? 8, prazo: Math.min(150, segundos), fora }, diz); }
+    else { let l = envio?.arquivos, cortou = envio?.cortou; if (p.tipo === "repo") { await diz("Baixando o repositório", 12); const x = await baixaRepo(p.alvo); l = x.arquivos; cortou = x.cortou; } if (!l?.length) throw new Recusa("Os arquivos não chegaram. Envie de novo."); r = await analisaCodigo(l, { fora, cortou, api: process.env.OSV_URL }, diz); }
+    const [ant] = await ler<Analise>("analises", { projeto_id: p.id, estado: "pronta" }, "nota", "order=criado_em.desc&limit=1"), n = r.nota.geral;
+    const [ok] = await muda<Analise>("analises", { id, estado: "andando" }, { estado: "pronta", etapa: "Pronta", pct: 100, nota: n, resumo: r, achados: r.achados.length, segundos: r.segundos, fim_em: new Date().toISOString() }); if (!ok) return; await riscos(p, r, tem);
+    const dif = ant?.nota != null ? n - ant.nota : 0, link = `/painel/analises/${id}`; if (Math.abs(dif) >= 5) await avisa(p.usuario_id, `${p.nome}: a nota ${dif < 0 ? "caiu" : "subiu"} de ${ant.nota} para ${n}.`, link); else if (a.automatica) await avisa(p.usuario_id, `${p.nome}: análise automática pronta, nota ${n}.`, link); if (r.porSev.critica && dif <= 0) await avisa(p.usuario_id, `${p.nome}: ${r.porSev.critica} ${r.porSev.critica === 1 ? "achado crítico" : "achados críticos"} para ver agora.`, link + "?aba=achados");
+  } catch (e) { if (!(e instanceof Recusa)) console.error("analise", e instanceof Error ? e.message : "erro"); await muda("analises", { id, estado: "andando" }, { estado: "falhou", erro: e instanceof Recusa ? e.message : "A análise parou por um erro nosso. Tente de novo.", fim_em: new Date().toISOString() }); }
+}
+export const proxima = (f: Projeto["frequencia"], de = Date.now()) => (f === "manual" ? null : new Date(de + (f === "semanal" ? 7 : 30) * 864e5).toISOString());
