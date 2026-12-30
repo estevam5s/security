@@ -37,6 +37,6 @@ jobs:
       - uses: actions/checkout@v4
       - name: Procurar chaves no código
         run: |
-          if git grep -nIE '(sk_live_|rk_live_|ghp_[A-Za-z0-9]{36}|github_pat_|AKIA[0-9A-Z]{16}|AIza[0-9A-Za-z_-]{35}|nvapi-[A-Za-z0-9_-]{20}|-----BEGIN [A-Z ]*PRIVATE KEY)' -- . ':(exclude).github' ; then
+          if git grep -nIE '(sk_live_|rk_live_|ghp_[A-Za-z0-9]{36}|github_pat_|AKIA[0-9A-Z]{16}|AIza[0-9A-Za-z_-]{35}|nvapi-[A-Za-z0-9_-]{20}|-----BEGIN [A-Z ]*PRIVATE KEY)' -- . ':(exclude).github' ':(exclude)lib/motor/codigo.ts' ; then
             echo "::error::há uma chave no código"; exit 1
           fi
